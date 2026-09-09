@@ -14,6 +14,14 @@ export const SITE = {
   /** Full YouTube embed URL, e.g. https://www.youtube.com/embed/VIDEO_ID — leave empty for placeholder */
   projectDemoVideoEmbedUrl: '',
   contactEmail: 'focus.structure.tool@gmail.com',
+  /** Copy shown in the hero “Join waitlist” dialog */
+  waitlist: {
+    intro:
+      'Send us a short email and we will add you to the waitlist. Click a field below to copy it, then paste it into your mail app and send.',
+    subject: 'Join the waitlist — Focus Structure Tool',
+    template:
+      'Hello,\n\nMy name is [Your Name/nick]. \n\nI would like to join the waitlist for Focus Structure Tool. \n\n[Optional: I would like to be updated when the app launches and share your latest product news.]\n\nThank you.'
+  },
   /** Shown in the site footer on every page */
   contactIntro:
     'We welcome your questions, demo requests, and partnership inquiries.',

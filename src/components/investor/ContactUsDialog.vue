@@ -69,6 +69,7 @@
           :error-message="messageError"
         />
         </div>
+        <!-- Hidden for now — keep this block so it can be restored easily.
         <div class="subscription-panel">
           <div class="subscription-title">I also want to</div>
           <div class="subscription-options">
@@ -102,6 +103,7 @@
             />
           </div>
         </div>
+        -->
       </q-card-section>
 
       <q-card-actions align="right" class="contact-actions col-auto">

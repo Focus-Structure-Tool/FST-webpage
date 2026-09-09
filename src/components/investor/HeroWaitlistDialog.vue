@@ -12,8 +12,7 @@
         <div class="col">
           <div class="hs-title text-h6 text-weight-bold">Join waitlist</div>
           <div class="hs-subtitle text-caption">
-            Be first to know when the app launches.<br /><br />
-            We'll keep you updated with our latest news and product updates.
+            {{ SITE.waitlist.intro }}
           </div>
         </div>
         <q-btn
@@ -22,48 +21,67 @@
           dense
           icon="close"
           class="hs-close"
+          aria-label="Close"
           v-close-popup
         />
       </q-card-section>
 
       <q-separator class="hs-sep" />
 
-      <q-card-section class="hs-form-body q-px-lg q-pb-md">
-        <div class="hs-required-fields">
-          <q-input
-            v-model="name"
-            outlined
-            dense
-            label="Your name *"
-            class="hs-field"
-            color="primary"
-            required
-            :error="Boolean(nameError)"
-            :error-message="nameError"
+      <q-card-section class="hs-form-body q-px-lg q-pb-md column q-gutter-y-sm">
+        <button
+          type="button"
+          class="hs-copy-field"
+          :class="{ 'hs-copy-field--copied': copiedField === 'email' }"
+          aria-label="Copy our email address"
+          @click="copyField('email', SITE.contactEmail, 'Email')"
+        >
+          <span class="hs-copy-field__meta">
+            <span class="hs-copy-field__label">Our email · click to copy</span>
+            <span class="hs-copy-field__value">{{ SITE.contactEmail }}</span>
+          </span>
+          <q-icon
+            :name="copiedField === 'email' ? 'check' : 'content_copy'"
+            size="18px"
+            class="hs-copy-field__icon"
           />
-          <q-input
-            v-model="email"
-            outlined
-            dense
-            type="email"
-            label="Email *"
-            hint=""
-            class="hs-field"
-            color="primary"
-            required
-            :error="Boolean(emailError)"
-            :error-message="emailError"
+        </button>
+
+        <button
+          type="button"
+          class="hs-copy-field"
+          :class="{ 'hs-copy-field--copied': copiedField === 'subject' }"
+          aria-label="Copy the email title"
+          @click="copyField('subject', SITE.waitlist.subject, 'Email title')"
+        >
+          <span class="hs-copy-field__meta">
+            <span class="hs-copy-field__label">Email title · click to copy</span>
+            <span class="hs-copy-field__value">{{ SITE.waitlist.subject }}</span>
+          </span>
+          <q-icon
+            :name="copiedField === 'subject' ? 'check' : 'content_copy'"
+            size="18px"
+            class="hs-copy-field__icon"
           />
-        </div>
-        <q-input
-          v-model="message"
-          outlined
-          type="textarea"
-          autogrow
-          label="Message to us (optional)"
-          class="hs-field hs-message-field"
-          color="primary"
-        />
+        </button>
+
+        <button
+          type="button"
+          class="hs-copy-field hs-copy-field--template"
+          :class="{ 'hs-copy-field--copied': copiedField === 'template' }"
+          aria-label="Copy the email template"
+          @click="copyField('template', SITE.waitlist.template, 'Template')"
+        >
+          <span class="hs-copy-field__meta">
+            <span class="hs-copy-field__label">Message template · click to copy</span>
+            <span class="hs-copy-field__value hs-copy-field__value--pre">{{ SITE.waitlist.template }}</span>
+          </span>
+          <q-icon
+            :name="copiedField === 'template' ? 'check' : 'content_copy'"
+            size="18px"
+            class="hs-copy-field__icon"
+          />
+        </button>
       </q-card-section>
 
       <q-card-actions align="right" class="q-px-lg q-pb-lg q-pt-sm">
@@ -73,11 +91,9 @@
           no-caps
           rounded
           class="hs-btn-submit"
-          label="Join waitlist"
+          label="I've joined"
           icon="how_to_reg"
-          :loading="isSubmitting"
-          :disable="isSubmitting"
-          @click="submit"
+          @click="confirmJoined"
         />
       </q-card-actions>
     </q-card>
@@ -86,12 +102,9 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { copyToClipboard, useQuasar } from 'quasar'
 import { restorePageScroll } from 'src/composables/useDialogScrollRestore'
-import {
-  isHeroSignupStorageConfigured,
-  saveWaitlistSignup
-} from 'src/services/hero-signups'
+import { SITE } from 'src/constants/site'
 
 defineProps({
   modelValue: { type: Boolean, required: true }
@@ -100,72 +113,43 @@ defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const $q = useQuasar()
-const name = ref('')
-const email = ref('')
-const message = ref('')
-const nameError = ref('')
-const emailError = ref('')
-const isSubmitting = ref(false)
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const copiedField = ref('')
+let copiedResetTimer = 0
 
-function validate () {
-  nameError.value = ''
-  emailError.value = ''
-  if (!name.value.trim()) nameError.value = 'Name is required.'
-  if (!email.value.trim()) {
-    emailError.value = 'Email is required.'
-  } else if (!emailPattern.test(email.value.trim())) {
-    emailError.value = 'Use a valid email address.'
-  }
-  return !nameError.value && !emailError.value
-}
-
-function reset () {
-  name.value = ''
-  email.value = ''
-  message.value = ''
-  nameError.value = ''
-  emailError.value = ''
-}
-
-async function submit () {
-  if (!validate()) return
-  if (!isHeroSignupStorageConfigured()) {
-    $q.notify({ type: 'negative', message: 'Form API is not configured yet.', position: 'top' })
-    return
-  }
-
-  isSubmitting.value = true
+async function copyField (field, value, label) {
   try {
-    const { duplicate } = await saveWaitlistSignup({
-      name: name.value,
-      email: email.value,
-      message: message.value
-    })
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'generate_lead')
-    }
-    reset()
-    emit('update:modelValue', false)
+    await copyToClipboard(value)
+    copiedField.value = field
+    window.clearTimeout(copiedResetTimer)
+    copiedResetTimer = window.setTimeout(() => {
+      copiedField.value = ''
+    }, 1800)
     $q.notify({
-      type: duplicate ? 'info' : 'positive',
-      message: duplicate
-        ? 'This email is already on the waitlist. Thank you!'
-        : 'You are on the waitlist. Thank you!',
-      position: 'top'
+      type: 'positive',
+      message: `${label} copied`,
+      position: 'top',
+      timeout: 1800
     })
   } catch (error) {
     console.error(error)
     $q.notify({
       type: 'negative',
-      message: 'Could not save your signup. Please try again.',
-      caption: error?.message || 'Please try again later.',
-      position: 'top',
-      timeout: 8000
+      message: `Could not copy ${label.toLowerCase()}.`,
+      position: 'top'
     })
-  } finally {
-    isSubmitting.value = false
   }
+}
+
+function confirmJoined () {
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'generate_lead')
+  }
+  emit('update:modelValue', false)
+  $q.notify({
+    type: 'positive',
+    message: 'Thank you — we will add you as soon as we receive your email.',
+    position: 'top'
+  })
 }
 </script>
 

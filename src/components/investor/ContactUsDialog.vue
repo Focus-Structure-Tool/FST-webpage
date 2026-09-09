@@ -17,7 +17,7 @@
         <div class="col">
           <div class="cd-title text-h6 text-weight-bold">Contact us</div>
           <div class="cd-subtitle text-caption q-mt-xs">
-            We typically reply within one business day.
+            Write us for support. Click the email below to copy it.
           </div>
         </div>
         <q-btn
@@ -34,6 +34,24 @@
       <q-separator class="cd-sep" />
 
       <q-card-section class="contact-body">
+        <button
+          type="button"
+          class="cd-copy-field"
+          :class="{ 'cd-copy-field--copied': copiedEmail }"
+          aria-label="Copy support email"
+          @click="copySupportEmail"
+        >
+          <span class="cd-copy-field__meta">
+            <span class="cd-copy-field__label">Support email · click to copy</span>
+            <span class="cd-copy-field__value">{{ SITE.contactEmail }}</span>
+          </span>
+          <q-icon
+            :name="copiedEmail ? 'check' : 'content_copy'"
+            size="18px"
+            class="cd-copy-field__icon"
+          />
+        </button>
+        <!-- Disabled for now — keep this form so it can be restored easily.
         <div class="contact-fields">
         <q-input
           v-model="name"
@@ -69,7 +87,6 @@
           :error-message="messageError"
         />
         </div>
-        <!-- Hidden for now — keep this block so it can be restored easily.
         <div class="subscription-panel">
           <div class="subscription-title">I also want to</div>
           <div class="subscription-options">
@@ -111,10 +128,11 @@
           flat
           no-caps
           rounded
-          label="Cancel"
+          label="Close"
           class="cd-btn-cancel"
           v-close-popup
         />
+        <!-- Disabled for now — keep the Send button so it can be restored easily.
         <q-btn
           unelevated
           no-caps
@@ -126,6 +144,7 @@
           :disable="isSubmitting"
           @click="sendContactMessage"
         />
+        -->
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -133,7 +152,51 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { copyToClipboard, useQuasar } from 'quasar'
+import { SITE } from 'src/constants/site'
+import { useContactUiStore } from 'src/stores/contact-ui'
+
+defineProps({
+  modelValue: { type: Boolean, required: true }
+})
+
+defineEmits(['update:modelValue'])
+
+const $q = useQuasar()
+const contact = useContactUiStore()
+const copiedEmail = ref(false)
+let copiedResetTimer = 0
+
+const contactCardStyle = {
+  width: 'min(calc(100vw - 32px), 440px)',
+  maxWidth: 'min(calc(100vw - 32px), 440px)'
+}
+
+async function copySupportEmail () {
+  try {
+    await copyToClipboard(SITE.contactEmail)
+    copiedEmail.value = true
+    window.clearTimeout(copiedResetTimer)
+    copiedResetTimer = window.setTimeout(() => {
+      copiedEmail.value = false
+    }, 1800)
+    $q.notify({
+      type: 'positive',
+      message: 'Email copied',
+      position: 'top',
+      timeout: 1800
+    })
+  } catch (error) {
+    console.error(error)
+    $q.notify({
+      type: 'negative',
+      message: 'Could not copy email.',
+      position: 'top'
+    })
+  }
+}
+
+/*
 import {
   isContactStorageConfigured,
   saveContactMessage
@@ -144,22 +207,12 @@ import {
   notifyAudienceSignup,
   saveAudienceSubscriptions
 } from 'src/services/audience-subscriptions'
-import { useContactUiStore } from 'src/stores/contact-ui'
 
 function formatFailedInterests (errors) {
   return errors
     .map((entry) => INTEREST_LABELS[entry.interest] || entry.interest)
     .join(', ')
 }
-
-defineProps({
-  modelValue: { type: Boolean, required: true }
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const $q = useQuasar()
-const contact = useContactUiStore()
 
 const name = ref('')
 const email = ref('')
@@ -169,11 +222,6 @@ const nameError = ref('')
 const emailError = ref('')
 const messageError = ref('')
 const isSubmitting = ref(false)
-
-const contactCardStyle = {
-  width: 'min(calc(100vw - 32px), calc(616px + 2cm))',
-  maxWidth: 'min(calc(100vw - 32px), calc(616px + 2cm))'
-}
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -309,6 +357,7 @@ async function sendContactMessage () {
     isSubmitting.value = false
   }
 }
+*/
 </script>
 
 <style scoped>
@@ -324,8 +373,8 @@ async function sendContactMessage () {
   --cd-pad-x: calc(1.5rem * var(--cd-scale));
   --cd-pad-y: calc(0.5rem * var(--cd-scale));
 
-  width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
-  max-width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
+  width: min(calc(100vw - 32px), 440px) !important;
+  max-width: min(calc(100vw - 32px), 440px) !important;
   max-height: none;
   border-radius: calc(18px * var(--cd-scale));
   overflow: hidden;
@@ -350,7 +399,6 @@ async function sendContactMessage () {
 .cd-subtitle {
   color: var(--cd-muted);
   line-height: 1.45;
-  white-space: nowrap;
 }
 
 @media (max-width: 380px) {
@@ -389,6 +437,65 @@ async function sendContactMessage () {
 .cd-sep {
   background: rgba(11, 195, 171, 0.2);
   opacity: 1;
+}
+
+.cd-copy-field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--cd-border-soft);
+  background: var(--cd-field-bg);
+  color: inherit;
+  font: inherit;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.cd-copy-field:hover,
+.cd-copy-field:focus-visible {
+  outline: none;
+  border-color: rgba(11, 195, 171, 0.55);
+  background: rgba(3, 117, 204, 0.18);
+}
+
+.cd-copy-field--copied {
+  border-color: rgba(11, 195, 171, 0.7);
+  background: rgba(11, 195, 171, 0.14);
+}
+
+.cd-copy-field__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.cd-copy-field__label {
+  color: var(--cd-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.cd-copy-field__value {
+  color: var(--cd-high);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.cd-copy-field__icon {
+  flex-shrink: 0;
+  color: var(--cd-muted);
 }
 
 .contact-fields {
@@ -550,12 +657,12 @@ async function sendContactMessage () {
 
 <style>
 .contact-dlg .q-dialog__inner > div {
-  width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
-  max-width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
+  width: min(calc(100vw - 32px), 440px) !important;
+  max-width: min(calc(100vw - 32px), 440px) !important;
 }
 
 .contact-dlg .contact-card {
-  width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
-  max-width: min(calc(100vw - 32px), calc(616px + 2cm)) !important;
+  width: min(calc(100vw - 32px), 440px) !important;
+  max-width: min(calc(100vw - 32px), 440px) !important;
 }
 </style>

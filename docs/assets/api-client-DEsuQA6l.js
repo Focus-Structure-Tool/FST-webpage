@@ -1,0 +1,1 @@
+import{t as e}from"./site-DLT6UJuj.js";function t(){return(e.apiBaseUrl||``).trim().replace(/\/$/,``)}function n(){return!!t()}export{n,t};

@@ -105,12 +105,16 @@ const { dialogOpen } = storeToRefs(contact)
 }
 
 .investor-layout--home {
-  background: #05080c;
+  background: #101e2b;
 }
 
 .home-loop-bg {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100svh;
+  max-height: 1000px;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -134,9 +138,10 @@ const { dialogOpen } = storeToRefs(contact)
   background:
     linear-gradient(
       180deg,
-      rgba(8, 16, 24, 0.42) 0%,
-      rgba(8, 16, 24, 0.28) 40%,
-      rgba(8, 16, 24, 0.5) 100%
+      rgba(16, 30, 43, 0.48) 0%,
+      rgba(16, 30, 43, 0.55) 40%,
+      rgba(16, 30, 43, 0.88) 75%,
+      #101e2b 100%
     );
 }
 

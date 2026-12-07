@@ -1,1 +1,0 @@
-import{t as e}from"./site-CpJ_HphH.js";function t(){return(e.apiBaseUrl||``).trim().replace(/\/$/,``)}function n(){return!!t()}export{n,t};

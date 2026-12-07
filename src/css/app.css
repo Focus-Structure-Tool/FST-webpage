@@ -5,10 +5,10 @@
   --site-bg-deep: #0a1417;
   --site-bg-rgb: 16, 28, 33;
   --site-text-high: #ffffff;
-  --site-text-body: #f4fbfb;
+  --site-text-body: #eef4fc;
   --site-text-heading: #ffffff;
-  --site-text-muted: #7dceb8;
-  --site-text-soft: #c5e8e3;
+  --site-text-muted: #d3e2e8;
+  --site-text-soft: #dce8ee;
   --site-text-accent: #e4f2ff;
   --site-text-accent-soft: #f0f8ff;
 }

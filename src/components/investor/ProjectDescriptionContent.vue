@@ -7,7 +7,7 @@
     >
       <div class="hero-headline-column">
         <div class="hero-tagline-row row q-col-gutter-lg items-center q-mb-lg">
-          <div class="col-12 col-md-6 hero-tagline-copy">
+          <div class="col-12 col-md-5 hero-tagline-copy">
             <h1 class="mega-title">
               {{ SITE.heroHeadline }}
             </h1>
@@ -16,18 +16,22 @@
             </p>
             <HeroSignupActions />
           </div>
-          <div class="col-12 col-md-6 flex flex-center">
+          <div class="col-12 col-md-7 flex flex-center">
             <figure class="hero-tagline-figure">
-              <img
-                :src="heroTaglineVisualUrl"
-                alt="Researcher viewing a holographic data network"
-                class="hero-tagline-img"
+              <iframe
+                src="https://www.youtube.com/embed/MZQ_dWmMugk"
+                title="Focus Structure Tool video"
+                class="hero-tagline-video"
                 width="960"
                 height="540"
-                loading="eager"
-                decoding="async"
-              />
-              <figcaption class="image-figure-caption">Film Iron Man 2</figcaption>
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+              <figcaption class="hero-social-links">
+                <a href="https://www.youtube.com/@focusstructure/" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><q-icon :name="fabYoutube" size="28px" aria-hidden="true" /><span>YouTube</span></a>
+                <a href="https://www.instagram.com/focus.structure/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><q-icon :name="fabInstagram" size="26px" aria-hidden="true" /><span>Instagram</span></a>
+              </figcaption>
             </figure>
           </div>
         </div>
@@ -118,6 +122,20 @@
           </ul>
         </div>
       </div>
+    </section>
+
+    <section class="product-video-section q-pt-xl q-mt-lg" aria-label="Product demonstration video">
+      <iframe
+        src="https://www.youtube.com/embed/fUnD-VRUV_M?start=2"
+        title="Focus Structure Tool product demonstration"
+        class="hero-tagline-video"
+        width="960"
+        height="540"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
     </section>
 
     <section
@@ -221,17 +239,6 @@
 
 
 
-    <section class="donate-block q-pt-xl q-pb-md q-mt-lg column items-center">
-      <q-btn
-        unelevated
-        no-caps
-        padding="sm lg"
-        class="donate-cta-btn"
-        label="Donate"
-        icon="volunteer_activism"
-        to="/donate"
-      />
-    </section>
 
     <section
       ref="keyToolsEl"
@@ -489,6 +496,18 @@
       </div>
     </section>
 
+    <section class="donate-block q-pt-xl q-pb-md q-mt-lg column items-center">
+      <q-btn
+        unelevated
+        no-caps
+        padding="sm lg"
+        class="donate-cta-btn"
+        label="Donate"
+        icon="volunteer_activism"
+        to="/donate"
+      />
+    </section>
+
     <section ref="faqEl" class="faq-block q-pt-xl q-mt-lg column items-center">
       <div
         class="gallery-heading text-center q-mb-lg reveal-on-scroll full-width"
@@ -580,9 +599,9 @@
 </template>
 
 <script setup>
+import { fabYoutube, fabInstagram } from '@quasar/extras/fontawesome-v6'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import heroWorkshopUrl from 'src/assets/hero-workshop.png'
-import heroTaglineVisualUrl from 'src/assets/hero-tagline-visual.png'
 import HeroSignupActions from 'src/components/investor/HeroSignupActions.vue'
 import FaqList from 'src/components/investor/FaqList.vue'
 import { FAQ_ITEMS } from 'src/constants/faqs'
@@ -1169,7 +1188,7 @@ onUnmounted(() => {
 
 .hero-headline-column {
   width: 100%;
-  max-width: min(920px, 100%);
+  max-width: min(1200px, 100%);
   padding: 0 0.75rem;
   margin-left: auto;
   margin-right: auto;
@@ -1187,20 +1206,58 @@ onUnmounted(() => {
   position: relative;
   margin: 0;
   width: 100%;
-  max-width: 480px;
 }
 
-.hero-tagline-img {
+.product-video-section {
+  width: 100%;
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.hero-social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.hero-social-links a:hover {
+  color: #0bc3ab;
+}
+
+.hero-social-links a:focus-visible {
+  outline: 2px solid #0bc3ab;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.hero-tagline-video {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
   border-radius: 12px;
   border: 1px solid rgba(11, 195, 171, 0.28);
   box-shadow:
     0 0 0 1px rgba(3, 117, 204, 0.12),
     0 12px 40px rgba(6, 15, 20, 0.65);
-  object-fit: cover;
 }
 
 .image-figure-caption {
@@ -1226,11 +1283,6 @@ onUnmounted(() => {
   background: rgba(6, 15, 20, 0.2);
 }
 
-@media (min-width: 960px) {
-  .hero-tagline-figure {
-    max-width: min(100%, 36rem);
-  }
-}
 
 .hero-tagline-copy {
   display: flex;
@@ -1421,14 +1473,14 @@ onUnmounted(() => {
 
 .workspace-copy {
   text-align: left;
-  max-width: min(920px, 100%);
+  max-width: min(1200px, 100%);
   margin-left: auto;
   margin-right: auto;
 }
 
 .application-section-inner {
   text-align: left;
-  max-width: min(920px, 100%);
+  max-width: min(1200px, 100%);
   margin-left: auto;
   margin-right: auto;
 }
@@ -1617,7 +1669,7 @@ onUnmounted(() => {
 .results-preview-block {
   scroll-margin-top: 96px;
   width: 100%;
-  max-width: min(920px, 100%);
+  max-width: min(1200px, 100%);
   margin-left: auto;
   margin-right: auto;
 }

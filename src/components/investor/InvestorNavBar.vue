@@ -33,7 +33,6 @@
           :class="{ 'nav-btn--active': isActive(item.to) }"
           :to="item.to"
         >
-          <q-icon :name="item.icon" size="18px" class="q-mr-xs" />
           {{ item.label }}
         </q-btn>
 
@@ -45,15 +44,20 @@
           auto-close
           dropdown-icon="expand_more"
           class="nav-btn ai-features-btn"
-          :class="{ 'nav-btn--active': isAiFeaturesActive }"
+          :class="{ 'nav-btn--active': isDetailsActive }"
           content-class="ai-features-menu"
         >
           <template #label>
-            <q-icon name="auto_awesome" size="18px" class="q-mr-xs" />
-            AI Features
+            Details
           </template>
 
           <q-list dense class="ai-features-list">
+            <q-item v-for="item in detailsNav" :key="item.to" clickable :to="item.to"
+              class="ai-feature-item" :class="{ 'ai-feature-item--active': isActive(item.to) }">
+              <q-item-section>{{ item.label }}</q-item-section>
+            </q-item>
+            <q-separator dark class="q-my-sm" />
+            <q-item-label header class="text-grey-4">AI Features</q-item-label>
             <q-item
               v-for="item in aiFeatures"
               :key="item.label"
@@ -62,9 +66,6 @@
               class="ai-feature-item"
               :class="{ 'ai-feature-item--active': isFeatureActive(item) }"
             >
-              <q-item-section avatar>
-                <q-icon :name="item.icon" />
-              </q-item-section>
               <q-item-section>
                 <q-item-label>{{ item.label }}</q-item-label>
               </q-item-section>
@@ -83,7 +84,6 @@
           :class="{ 'nav-btn--active': isActive(item.to) }"
           :to="item.to"
         >
-          <q-icon :name="item.icon" size="18px" class="q-mr-xs" />
           {{ item.label }}
         </q-btn>
       </nav>
@@ -102,14 +102,17 @@ const route = useRoute()
 const isDonatePage = computed(() => route.name === 'investor-donate')
 
 const nav = [
-  { to: '/project-description', label: 'Project Description', icon: 'description' },
-  { to: '/community', label: 'Community', icon: 'groups' }
+  { to: '/project-description', label: 'Project Description' }
 ]
 
 const tailNav = [
-  { to: '/education', label: 'Education', icon: 'school' },
   { to: '/careers', label: 'Careers', icon: 'work' },
   { to: '/future', label: 'Invest in us', icon: 'savings' }
+]
+
+const detailsNav = [
+  { to: '/education', label: 'Education' },
+  { to: '/community', label: 'Community' }
 ]
 
 const aiFeatures = [
@@ -131,7 +134,7 @@ const aiFeatures = [
   }
 ]
 
-const isAiFeaturesActive = computed(() => aiFeatures.some((item) => isFeatureActive(item)))
+const isDetailsActive = computed(() => detailsNav.some((item) => isActive(item.to)) || aiFeatures.some((item) => isFeatureActive(item)))
 
 function isFeatureActive (item) {
   return (item.matches || [item.to]).some((path) => isActive(path))
@@ -268,7 +271,8 @@ function isActive (path) {
 @media (min-width: 1024px) {
   .toolbar-start {
     flex-wrap: nowrap;
-    gap: clamp(1rem, 6cm, 10vw);
+    gap: 2rem;
+    justify-content: space-between;
   }
 
   .nav-pills {

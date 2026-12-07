@@ -6,7 +6,7 @@ export const SITE = {
   /** Django API for forms and billing — override with VITE_API_BASE_URL if needed */
   apiBaseUrl: 'https://api.focusstructure.com',
   /** Main headline on the Project page hero */
-  heroHeadline: 'Environment for Real Breakthroughs',
+  heroHeadline: 'Your papers, notes and AI—in one research workspace',
   tagline: 'The application keeps researchers focused, structures information, and uses AI for deeper insights',
   /** Line shown directly under the hero workshop image */
   heroImageCaption:

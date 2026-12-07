@@ -21,6 +21,34 @@
         <span class="brand-text text-weight-bold">{{ SITE.projectName }}</span>
       </router-link>
 
+      <q-btn
+        flat round icon="menu" class="mobile-menu-btn"
+        aria-label="Open navigation menu"
+      >
+        <q-menu anchor="bottom right" self="top right" class="ai-features-menu">
+          <q-list class="ai-features-list" aria-label="Site navigation">
+            <q-item v-for="item in [...nav, ...tailNav]" :key="item.to"
+              v-close-popup clickable :to="item.to" class="ai-feature-item"
+              :class="{ 'ai-feature-item--active': isActive(item.to) }">
+              <q-item-section>{{ item.label }}</q-item-section>
+            </q-item>
+            <q-separator dark class="q-my-sm" />
+            <q-item-label header class="text-grey-4">Details</q-item-label>
+            <q-item v-for="item in detailsNav" :key="item.to"
+              v-close-popup clickable :to="item.to" class="ai-feature-item"
+              :class="{ 'ai-feature-item--active': isActive(item.to) }">
+              <q-item-section>{{ item.label }}</q-item-section>
+            </q-item>
+            <q-item-label header class="text-grey-4">AI Features</q-item-label>
+            <q-item v-for="item in aiFeatures" :key="item.to"
+              v-close-popup clickable :to="item.to" class="ai-feature-item"
+              :class="{ 'ai-feature-item--active': isFeatureActive(item) }">
+              <q-item-section>{{ item.label }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+
       <nav class="nav-pills row items-center no-wrap q-gutter-xs">
         <q-btn
           v-for="item in nav"
@@ -198,6 +226,12 @@ function isActive (path) {
   flex: 1 1 auto;
   gap: 0.75rem 1rem;
 }
+.mobile-menu-btn {
+  display: none;
+  flex-shrink: 0;
+  color: var(--site-text-body);
+}
+
 .nav-pills {
   margin-left: 0;
   min-width: 0;
@@ -283,13 +317,29 @@ function isActive (path) {
 
 @media (max-width: 1023px) {
   .toolbar-start {
-    gap: 0.75rem;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    margin-left: auto;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .nav-pills {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    width: 100%;
+    display: none;
+  }
+
+  .brand-link {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .brand-text {
+    white-space: nowrap;
   }
 }
 
@@ -299,7 +349,8 @@ function isActive (path) {
     padding: 4px 8px;
   }
   .brand-text {
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+    letter-spacing: 0.01em;
   }
 }
 </style>
